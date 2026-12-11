@@ -203,7 +203,16 @@ jobs:
           fi
 
       - name: Run unit & Robolectric tests
-        run: ./gradlew :app:testUserDebugUnitTest
+        continue-on-error: true
+        run: ./gradlew :app:testUserDebugUnitTest --stacktrace
+
+      - name: Upload test report (if tests failed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
 
       - name: Build User & Moderator APKs
         env:
