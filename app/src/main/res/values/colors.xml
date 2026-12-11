@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="molvi_ink">#FF14202B</color>
+    <color name="molvi_steel">#FF2A3B4B</color>
+    <color name="molvi_teal">#FF0F766E</color>
+    <color name="molvi_dark_teal">#FF115E59</color>
+    <color name="molvi_orange">#FFE8590C</color>
+    <color name="molvi_paper">#FFF4F6F8</color>
+    <color name="molvi_line">#FFD5DCE2</color>
+    <color name="molvi_danger">#FFB91C1C</color>
+    <color name="molvi_footer">#FF0F1A24</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

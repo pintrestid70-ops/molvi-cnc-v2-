@@ -1,0 +1,269 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- HELPER PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrappedOwner() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'student1122567@gmail.com';
+    }
+
+    function hasUserDoc() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isOwner() {
+      return isBootstrappedOwner() ||
+             (isSignedIn() && hasUserDoc() && userDoc().role == 'OWNER' && userDoc().status == 'ACTIVE');
+    }
+
+    function isModerator() {
+      return isBootstrappedOwner() ||
+             (isSignedIn() && hasUserDoc() && userDoc().status == 'ACTIVE' && userDoc().role in ['OWNER', 'MANAGER', 'VIEWER']);
+    }
+
+    function isModeratorEditor() {
+      return isBootstrappedOwner() ||
+             (isSignedIn() && hasUserDoc() && userDoc().status == 'ACTIVE' && userDoc().role in ['OWNER', 'MANAGER']);
+    }
+
+    // --- VALIDATION HELPERS ---
+    function isValidUserProfile(data, userId) {
+      return data.uid is string && data.uid == userId &&
+             data.email is string && data.email.size() <= 120 &&
+             data.displayName is string && data.displayName.size() <= 80 &&
+             data.photoUrl is string && data.photoUrl.size() <= 500 &&
+             data.role in ['USER', 'VIEWER', 'MANAGER', 'OWNER'] &&
+             data.status in ['ACTIVE', 'PENDING', 'BLOCKED'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidInvoice(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.ownerEmail is string && data.ownerEmail.size() <= 120 &&
+             data.invoiceNumber is string && data.invoiceNumber.size() <= 40 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+             data.customerMobile is string && data.customerMobile.size() <= 30 &&
+             data.billDate is string && data.billDate.size() <= 30 &&
+             data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 500 &&
+             data.totalTFit is number && data.totalTFit >= 0 &&
+             data.totalAmount is number && data.totalAmount >= 0 &&
+             data.advanceAmount is number && data.advanceAmount >= 0 && data.advanceAmount <= data.totalAmount + 0.01 &&
+             data.balanceAmount is number && data.balanceAmount >= 0 &&
+             data.paymentStatus in ['UNPAID', 'PARTIAL', 'PAID'] &&
+             data.orderStatus in ['NAYA', 'CUTTING', 'TAYYAR', 'DELIVER'] &&
+             data.draftFlag is bool &&
+             data.pendingNumberFlag is bool &&
+             data.deletedFlag is bool &&
+             data.notes is string && data.notes.size() <= 500 &&
+             (!('deletedBy' in data) || data.deletedBy == null || (data.deletedBy is string && data.deletedBy.size() <= 128)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidInvoiceItem(data, userId, invoiceId) {
+      return data.userId is string && data.userId == userId &&
+             data.invoiceId is string && data.invoiceId == invoiceId &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+             data.designNo is string && data.designNo.size() <= 50 &&
+             data.height is number && data.height >= 0 &&
+             data.length is number && data.length >= 0 &&
+             data.gauge is string && data.gauge.size() <= 20 &&
+             data.qty is int && data.qty >= 1 && data.qty <= 100000 &&
+             data.rate is number && data.rate >= 0 &&
+             data.ft is number && data.ft >= 0 &&
+             data.tFit is number && data.tFit >= 0 &&
+             data.total is number && data.total >= 0 &&
+             data.photoUri is string && data.photoUri.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPublicSettings(data) {
+      return data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 60 &&
+             data.logoUrl is string && data.logoUrl.size() <= 500 &&
+             data.heroTitle is string && data.heroTitle.size() <= 120 &&
+             data.heroSubtitle is string && data.heroSubtitle.size() <= 300 &&
+             data.howItWorksTitle is string && data.howItWorksTitle.size() <= 100 &&
+             data.howItWorksStep1 is string && data.howItWorksStep1.size() <= 200 &&
+             data.howItWorksStep2 is string && data.howItWorksStep2.size() <= 200 &&
+             data.howItWorksStep3 is string && data.howItWorksStep3.size() <= 200 &&
+             data.billFormTitle is string && data.billFormTitle.size() <= 100 &&
+             data.step1Title is string && data.step1Title.size() <= 100 &&
+             data.step2Title is string && data.step2Title.size() <= 100 &&
+             data.step3Title is string && data.step3Title.size() <= 100 &&
+             data.createBillBtnLabel is string && data.createBillBtnLabel.size() <= 60 &&
+             data.dashboardBtnLabel is string && data.dashboardBtnLabel.size() <= 60 &&
+             data.newBillBtnLabel is string && data.newBillBtnLabel.size() <= 60 &&
+             data.addItemBtnLabel is string && data.addItemBtnLabel.size() <= 60 &&
+             data.footerShopName is string && data.footerShopName.size() <= 100 &&
+             data.footerPhone is string && data.footerPhone.size() <= 40 &&
+             data.footerAddress is string && data.footerAddress.size() <= 200 &&
+             data.billHeader is string && data.billHeader.size() <= 160 &&
+             data.billFooter is string && data.billFooter.size() <= 200 &&
+             data.billTerms is string && data.billTerms.size() <= 400 &&
+             data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 10 &&
+             data.defaultRate is number && data.defaultRate >= 0 &&
+             data.gauges is list && data.gauges.size() <= 30 && (data.gauges.size() == 0 || data.gauges[0] is string) &&
+             data.gaugeRates is map &&
+             data.heroVisible is bool &&
+             data.howItWorksVisible is bool &&
+             data.photoUploadVisible is bool &&
+             data.footerVisible is bool &&
+             data.primaryColorHex is string && data.primaryColorHex.size() <= 12 &&
+             data.accentColorHex is string && data.accentColorHex.size() <= 12 &&
+             data.headerColorHex is string && data.headerColorHex.size() <= 12 &&
+             data.announcementBanner is string && data.announcementBanner.size() <= 300 &&
+             data.maintenanceEnabled is bool &&
+             data.maintenanceMessage is string && data.maintenanceMessage.size() <= 300 &&
+             data.aiModelName is string && data.aiModelName.size() >= 1 && data.aiModelName.size() <= 60 &&
+             data.updatedBy is string && data.updatedBy.size() <= 120 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorUid is string && data.actorUid == request.auth.uid &&
+             data.actorEmail is string && data.actorEmail.size() <= 120 &&
+             data.actorRole is string && data.actorRole.size() <= 20 &&
+             data.action is string && data.action.size() >= 1 && data.action.size() <= 60 &&
+             data.targetPath is string && data.targetPath.size() <= 200 &&
+             data.summary is string && data.summary.size() <= 300 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // --- COLLECTION GROUP FOR MODERATORS ---
+    match /{path=**}/invoices/{invoiceId} {
+      allow get, list: if isSignedIn() && isModerator();
+    }
+
+    // --- USERS & USER INVOICES ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isModerator());
+      allow list: if isSignedIn() && isModerator();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['uid', 'email', 'displayName', 'photoUrl', 'role', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['uid', 'email', 'displayName', 'photoUrl', 'role', 'status', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().status == 'ACTIVE' &&
+                       (isBootstrappedOwner() ? (incoming().role in ['USER', 'OWNER']) : (incoming().role == 'USER'));
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().uid == existing().uid &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (isOwner() && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'displayName', 'photoUrl', 'updatedAt'])) ||
+                         (request.auth.uid == userId && incoming().role == existing().role && incoming().status == existing().status && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt'])) ||
+                         (request.auth.uid == userId && existing().role == 'USER' && existing().status == 'ACTIVE' && incoming().role == existing().role && incoming().status == 'PENDING' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+                       );
+
+      allow delete: if false;
+
+      match /invoices/{invoiceId} {
+        allow get, list: if isSignedIn() && (request.auth.uid == userId || isModerator());
+
+        allow create: if isSignedIn() &&
+                         isValidId(invoiceId) &&
+                         (request.auth.uid == userId || isModeratorEditor()) &&
+                         incoming().keys().hasAll(['userId', 'ownerEmail', 'invoiceNumber', 'customerName', 'customerMobile', 'billDate', 'itemCount', 'totalTFit', 'totalAmount', 'advanceAmount', 'balanceAmount', 'paymentStatus', 'orderStatus', 'draftFlag', 'pendingNumberFlag', 'deletedFlag', 'notes', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'ownerEmail', 'invoiceNumber', 'customerName', 'customerMobile', 'billDate', 'itemCount', 'totalTFit', 'totalAmount', 'advanceAmount', 'balanceAmount', 'paymentStatus', 'orderStatus', 'draftFlag', 'pendingNumberFlag', 'deletedFlag', 'notes', 'deletedBy', 'createdAt', 'updatedAt']) &&
+                         isValidInvoice(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(invoiceId) &&
+                         isValidInvoice(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           (isModeratorEditor() && incoming().diff(existing()).affectedKeys().hasOnly(['invoiceNumber', 'customerName', 'customerMobile', 'billDate', 'itemCount', 'totalTFit', 'totalAmount', 'advanceAmount', 'balanceAmount', 'paymentStatus', 'orderStatus', 'draftFlag', 'pendingNumberFlag', 'deletedFlag', 'deletedBy', 'notes', 'updatedAt'])) ||
+                           (request.auth.uid == userId && incoming().orderStatus == existing().orderStatus && incoming().diff(existing()).affectedKeys().hasOnly(['invoiceNumber', 'customerName', 'customerMobile', 'billDate', 'itemCount', 'totalTFit', 'totalAmount', 'advanceAmount', 'balanceAmount', 'paymentStatus', 'draftFlag', 'pendingNumberFlag', 'deletedFlag', 'deletedBy', 'notes', 'updatedAt']))
+                         );
+
+        allow delete: if isSignedIn() && isValidId(invoiceId) && isOwner();
+
+        match /items/{itemId} {
+          allow get, list: if isSignedIn() && (request.auth.uid == userId || isModerator());
+
+          allow create, update: if isSignedIn() &&
+                                   isValidId(itemId) &&
+                                   (request.auth.uid == userId || isModeratorEditor()) &&
+                                   incoming().keys().hasAll(['userId', 'invoiceId', 'sortOrder', 'designNo', 'height', 'length', 'gauge', 'qty', 'rate', 'ft', 'tFit', 'total', 'photoUri', 'createdAt', 'updatedAt']) &&
+                                   incoming().keys().hasOnly(['userId', 'invoiceId', 'sortOrder', 'designNo', 'height', 'length', 'gauge', 'qty', 'rate', 'ft', 'tFit', 'total', 'photoUri', 'createdAt', 'updatedAt']) &&
+                                   isValidInvoiceItem(incoming(), userId, invoiceId);
+
+          allow delete: if isSignedIn() && isValidId(itemId) && (request.auth.uid == userId || isModeratorEditor());
+        }
+      }
+    }
+
+    // --- LIVE APP CONTROL SETTINGS ---
+    match /settings/public {
+      allow get: if isSignedIn();
+      allow create, update: if isSignedIn() && isModeratorEditor() && isValidPublicSettings(incoming());
+      allow delete: if false;
+    }
+
+    // --- TRANSACTIONAL INVOICE COUNTER ---
+    match /counters/invoice {
+      allow get: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       incoming().keys().hasAll(['lastNumber', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['lastNumber', 'updatedAt']) &&
+                       incoming().lastNumber is int &&
+                       incoming().lastNumber == 1 &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+                       incoming().keys().hasAll(['lastNumber', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['lastNumber', 'updatedAt']) &&
+                       incoming().lastNumber is int &&
+                       incoming().lastNumber == existing().lastNumber + 1 &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+      allow delete: if false;
+    }
+
+    // --- IMMUTABLE AUDIT LOGS ---
+    match /audit_logs/{logId} {
+      allow get, list: if isSignedIn() && isModerator();
+      allow create: if isSignedIn() &&
+                       isValidId(logId) &&
+                       isModerator() &&
+                       incoming().keys().hasAll(['actorUid', 'actorEmail', 'actorRole', 'action', 'targetPath', 'summary', 'createdAt']) &&
+                       incoming().keys().hasOnly(['actorUid', 'actorEmail', 'actorRole', 'action', 'targetPath', 'summary', 'createdAt']) &&
+                       isValidAuditLog(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

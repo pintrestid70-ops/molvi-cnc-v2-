@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">MOLVI CNC</string>
+    <string name="app_tagline">Precision Sheet-Metal CNC Cutting Billing</string>
+    <string name="sign_in_google">Google (Gmail) se Login Karein</string>
+    <string name="sign_in_subtitle">Apne tamam bills cloud par mehfooz rakhne ke liye Gmail se login karein</string>
+    <string name="status_saving">Save ho raha hai...</string>
+    <string name="status_saved">Save ho gaya</string>
+    <string name="status_offline">Offline</string>
+    <string name="note_check_size">Size check kar lein</string>
+    <string name="logout_label">Logout</string>
+    <string name="camera_permission_denied">Camera ki ijazat zaroori hai photo khinchne ke liye.</string>
+</resources>

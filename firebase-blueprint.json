@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Google user profile with server-enforced RBAC role and status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "description": "Google email address" },
+        "displayName": { "type": "string", "description": "Display name" },
+        "photoUrl": { "type": "string", "description": "Profile avatar URL" },
+        "role": { "type": "string", "enum": ["USER", "VIEWER", "MANAGER", "OWNER"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "PENDING", "BLOCKED"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["uid", "email", "displayName", "photoUrl", "role", "status", "createdAt", "updatedAt"]
+    },
+    "InvoiceRecord": {
+      "title": "InvoiceRecord",
+      "description": "Sheet-metal CNC cutting invoice or offline draft belonging to a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerMobile": { "type": "string" },
+        "billDate": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "totalTFit": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "advanceAmount": { "type": "number" },
+        "balanceAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["UNPAID", "PARTIAL", "PAID"] },
+        "orderStatus": { "type": "string", "enum": ["NAYA", "CUTTING", "TAYYAR", "DELIVER"] },
+        "draftFlag": { "type": "boolean" },
+        "pendingNumberFlag": { "type": "boolean" },
+        "deletedFlag": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "deletedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "ownerEmail", "invoiceNumber", "customerName", "customerMobile",
+        "billDate", "itemCount", "totalTFit", "totalAmount", "advanceAmount",
+        "balanceAmount", "paymentStatus", "orderStatus", "draftFlag",
+        "pendingNumberFlag", "deletedFlag", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "InvoiceItemRecord": {
+      "title": "InvoiceItemRecord",
+      "description": "Individual sheet-metal cutting line item inside an invoice.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "invoiceId": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "designNo": { "type": "string" },
+        "height": { "type": "number" },
+        "length": { "type": "number" },
+        "gauge": { "type": "string" },
+        "qty": { "type": "integer" },
+        "rate": { "type": "number" },
+        "ft": { "type": "number" },
+        "tFit": { "type": "number" },
+        "total": { "type": "number" },
+        "photoUri": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "invoiceId", "sortOrder", "designNo", "height", "length",
+        "gauge", "qty", "rate", "ft", "tFit", "total", "photoUri", "createdAt", "updatedAt"
+      ]
+    },
+    "PublicSettings": {
+      "title": "PublicSettings",
+      "description": "Live App Control settings edited by Moderator Owner/Manager and observed by User App.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "heroTitle": { "type": "string" },
+        "heroSubtitle": { "type": "string" },
+        "howItWorksTitle": { "type": "string" },
+        "howItWorksStep1": { "type": "string" },
+        "howItWorksStep2": { "type": "string" },
+        "howItWorksStep3": { "type": "string" },
+        "billFormTitle": { "type": "string" },
+        "step1Title": { "type": "string" },
+        "step2Title": { "type": "string" },
+        "step3Title": { "type": "string" },
+        "createBillBtnLabel": { "type": "string" },
+        "dashboardBtnLabel": { "type": "string" },
+        "newBillBtnLabel": { "type": "string" },
+        "addItemBtnLabel": { "type": "string" },
+        "footerShopName": { "type": "string" },
+        "footerPhone": { "type": "string" },
+        "footerAddress": { "type": "string" },
+        "billHeader": { "type": "string" },
+        "billFooter": { "type": "string" },
+        "billTerms": { "type": "string" },
+        "currency": { "type": "string" },
+        "defaultRate": { "type": "number" },
+        "gauges": { "type": "array" },
+        "gaugeRates": { "type": "object" },
+        "heroVisible": { "type": "boolean" },
+        "howItWorksVisible": { "type": "boolean" },
+        "photoUploadVisible": { "type": "boolean" },
+        "footerVisible": { "type": "boolean" },
+        "primaryColorHex": { "type": "string" },
+        "accentColorHex": { "type": "string" },
+        "headerColorHex": { "type": "string" },
+        "announcementBanner": { "type": "string" },
+        "maintenanceEnabled": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string" },
+        "aiModelName": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "InvoiceCounter": {
+      "title": "InvoiceCounter",
+      "description": "Atomic sequential counter for INV-XXXX numbers.",
+      "type": "object",
+      "properties": {
+        "lastNumber": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lastNumber", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable moderator action log.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "actorRole": { "type": "string" },
+        "action": { "type": "string" },
+        "targetPath": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "actorRole", "action", "targetPath", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and RBAC roles."
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/InvoiceRecord" },
+      "description": "User-scoped invoices and offline drafts."
+    },
+    "/users/{userId}/invoices/{invoiceId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/InvoiceItemRecord" },
+      "description": "Sheet-metal line items under an invoice."
+    },
+    "/settings/public": {
+      "schema": { "$ref": "#/entities/PublicSettings" },
+      "description": "Live App Control settings."
+    },
+    "/counters/invoice": {
+      "schema": { "$ref": "#/entities/InvoiceCounter" },
+      "description": "Transactional invoice counter."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable moderator audit logs."
+    }
+  }
+}

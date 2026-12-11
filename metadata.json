@@ -1,0 +1,6 @@
+{
+  "name": "MOLVI CNC",
+  "description": "Sheet-metal CNC cutting billing and shop management Android app in Roman Urdu with Gemini AI photo auto-fill, Firestore sync, and moderator controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
